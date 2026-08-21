@@ -8,6 +8,7 @@
 #define MAX_TEXT_LEN    (10*CIPHER_BLOCK_SIZE)  // must be LESS than (MAX_PACKET_PAYLOAD - 4 - CIPHER_MAC_SIZE - 1)
 
 #include "ContactInfo.h"
+#include "../../lib/SARCache/SARCache.h"
 
 #define MAX_SEARCH_RESULTS   8
 
@@ -66,6 +67,11 @@ class BaseChatMesh : public mesh::Mesh {
   int sort_array[MAX_CONTACTS+MAX_ANON_CONTACTS];
   int matching_peer_indexes[MAX_SEARCH_RESULTS];
   unsigned long txt_send_timeout;
+  mesh::Packet _unacked_packet;
+  ContactInfo _unacked_recipient;
+  uint8_t _unacked_retry_count;
+  SARCache _sar_cache;
+  unsigned long _last_cache_run;
 #ifdef MAX_GROUP_CHANNELS
   ChannelDetails channels[MAX_GROUP_CHANNELS];
   int num_channels;  // only for addChannel()
@@ -90,6 +96,8 @@ protected:
     txt_send_timeout = 0;
     _pendingLoopback = NULL;
     memset(connections, 0, sizeof(connections));
+    _last_cache_run = 0;
+    _unacked_retry_count = 0;
   }
 
   void bootstrapRTCfromContacts();

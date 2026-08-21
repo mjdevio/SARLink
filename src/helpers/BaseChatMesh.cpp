@@ -443,6 +443,10 @@ int  BaseChatMesh::sendMessage(const ContactInfo& recipient, uint32_t timestamp,
   mesh::Packet* pkt = composeMsgPacket(recipient, timestamp, attempt, text, expected_ack);
   if (pkt == NULL) return MSG_SEND_FAILED;
 
+  _unacked_packet = *pkt;
+  _unacked_recipient = recipient;
+  _unacked_retry_count = 0;
+
   uint32_t t = _radio->getEstAirtimeFor(pkt->getRawLength());
 
   int rc;
@@ -469,6 +473,10 @@ int  BaseChatMesh::sendCommandData(const ContactInfo& recipient, uint32_t timest
 
   auto pkt = createDatagram(PAYLOAD_TYPE_TXT_MSG, recipient.id, recipient.getSharedSecret(self_id), temp, 5 + text_len);
   if (pkt == NULL) return MSG_SEND_FAILED;
+
+  _unacked_packet = *pkt;
+  _unacked_recipient = recipient;
+  _unacked_retry_count = 0;
 
   uint32_t t = _radio->getEstAirtimeFor(pkt->getRawLength());
   int rc;
@@ -957,8 +965,41 @@ void BaseChatMesh::loop() {
 
   if (txt_send_timeout && millisHasNowPassed(txt_send_timeout)) {
     // failed to get an ACK
+    _sar_cache.push(_unacked_packet, _unacked_recipient, _unacked_retry_count);
     onSendTimeout();
     txt_send_timeout = 0;
+  }
+
+  // Only attempt re-injection if there's no outstanding unacked packet to prevent flooding.
+  if (txt_send_timeout == 0 && millis() - _last_cache_run >= 30000) {
+    _last_cache_run = millis();
+    if (_sar_cache.size() > 0) {
+      CachedPacket cached = *_sar_cache.getItem(0);
+      _sar_cache.removeItem(0);
+
+      if (cached.retry_count < 5) {
+        cached.retry_count++;
+
+        mesh::Packet* pkt = obtainNewPacket();
+        if (pkt) {
+          *pkt = cached.packet;
+          uint32_t t = _radio->getEstAirtimeFor(pkt->getRawLength());
+          if (cached.recipient.out_path_len == OUT_PATH_UNKNOWN) {
+            sendFloodScoped(cached.recipient, pkt);
+            txt_send_timeout = futureMillis(calcFloodTimeoutMillisFor(t));
+          } else {
+            sendDirect(pkt, cached.recipient.out_path, cached.recipient.out_path_len);
+            txt_send_timeout = futureMillis(calcDirectTimeoutMillisFor(t, cached.recipient.out_path_len));
+          }
+          _unacked_packet = cached.packet;
+          _unacked_recipient = cached.recipient;
+          _unacked_retry_count = cached.retry_count;
+        } else {
+          // If we couldn't obtain a packet, put it back
+          _sar_cache.push(cached.packet, cached.recipient, cached.retry_count - 1);
+        }
+      }
+    }
   }
 
   if (_pendingLoopback) {
