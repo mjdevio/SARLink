@@ -1,6 +1,7 @@
 #pragma once
 
 #include <MeshCore.h>
+#include <SARPacket.h>
 
 namespace mesh {
 
@@ -47,6 +48,7 @@ public:
   uint16_t payload_len, path_len;
   uint16_t transport_codes[2];
   uint8_t path[MAX_PATH_SIZE];
+  SARData sar_data;
   uint8_t payload[MAX_PACKET_PAYLOAD];
   int8_t _snr;
 

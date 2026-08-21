@@ -8,6 +8,8 @@ Packet::Packet() {
   header = 0;
   path_len = 0;
   payload_len = 0;
+  sar_data.gps_compressed = 0;
+  sar_data.flags = 0;
 }
 
 bool Packet::isValidPathLen(uint8_t path_len) {
@@ -35,7 +37,7 @@ uint8_t Packet::copyPath(uint8_t* dest, const uint8_t* src, uint8_t path_len) {
 }
 
 int Packet::getRawLength() const {
-  return 2 + getPathByteLen() + payload_len + (hasTransportCodes() ? 4 : 0);
+  return 2 + getPathByteLen() + sizeof(SARData) + payload_len + (hasTransportCodes() ? 4 : 0);
 }
 
 void Packet::calculatePacketHash(uint8_t* hash) const {
@@ -58,6 +60,7 @@ uint8_t Packet::writeTo(uint8_t dest[]) const {
   }
   dest[i++] = path_len;
   i += writePath(&dest[i], path, path_len);
+  memcpy(&dest[i], &sar_data, sizeof(SARData)); i += sizeof(SARData);
   memcpy(&dest[i], payload, payload_len); i += payload_len;
   return i;
 }
@@ -77,7 +80,10 @@ bool Packet::readFrom(const uint8_t src[], uint8_t len) {
   uint8_t bl = getPathByteLen();
   memcpy(path, &src[i], bl); i += bl;
 
-  if (i >= len) return false;   // bad encoding
+  if (i + sizeof(SARData) > len) return false; // bad encoding
+  memcpy(&sar_data, &src[i], sizeof(SARData)); i += sizeof(SARData);
+
+  if (i > len) return false;   // bad encoding
   payload_len = len - i;
   if (payload_len > sizeof(payload)) return false;  // bad encoding
   memcpy(payload, &src[i], payload_len); //i += payload_len;
