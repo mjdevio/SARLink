@@ -1,5 +1,24 @@
 #include <Arduino.h>
 #include "target.h"
+
+#ifdef IS_HELTEC_V3
+#ifndef ARDUINO_heltec_wifi_32_lora_V3
+#define ARDUINO_heltec_wifi_32_lora_V3 1
+#endif
+#define HELTEC_NO_RADIO_INSTANCE 1
+#define HELTEC_NO_DISPLAY_INSTANCE 1
+#ifdef BLACK
+#undef BLACK
+#endif
+#ifdef WHITE
+#undef WHITE
+#endif
+#ifdef INVERSE
+#undef INVERSE
+#endif
+#include <heltec_unofficial.h>
+#endif
+
 #include <helpers/ArduinoHelpers.h>
 #include <helpers/SimpleMeshTables.h>
 #include <helpers/StaticPoolPacketManager.h>
@@ -24,6 +43,8 @@ public:
         memcpy(text, packet->payload, len);
         text[len] = '\0';
 
+        Serial.printf("Received packet: '%s'\n", text);
+
         web.addMessage("Radio", text);
         unread_messages++;
     }
@@ -42,12 +63,18 @@ void onWebSend(const char* text, float lat, float lon, bool isSOS) {
     if (packet) {
         packet->sar_data.gps_compressed = SARPacket::compressGPS(lat, lon);
         packet->sar_data.flags = isSOS ? SAR_FLAG_SOS : 0;
+        Serial.printf("Transmitting packet: '%s'\n", text);
         the_mesh.sendFlood(packet);
     }
 }
 
 void setup() {
     Serial.begin(115200);
+#ifdef IS_HELTEC_V3
+    delay(3000);
+    Serial.println("SARLink Booting...");
+    heltec_setup();
+#endif
     board.begin();
 #ifdef DISPLAY_CLASS
     display.begin();
