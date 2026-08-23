@@ -45,7 +45,7 @@ void SARWeb::setupAP() {
 
 void SARWeb::setupRoutes() {
     server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
-        request->send_P(200, "text/html", index_html);
+        request->send(200, "text/html", index_html);
     });
 
     server.on("/generate_204", HTTP_GET, [](AsyncWebServerRequest *request) {

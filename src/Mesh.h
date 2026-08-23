@@ -25,8 +25,8 @@ public:
  *     and provides virtual methods for sub-classes on handling incoming, and also preparing outbound Packets.
 */
 class Mesh : public Dispatcher {
-  RTCClock* _rtc;
   RNG* _rng;
+  RTCClock* _rtc;
   MeshTables* _tables;
 
   void removeSelfFromPath(Packet* packet);

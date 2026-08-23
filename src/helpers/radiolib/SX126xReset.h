@@ -7,20 +7,20 @@
 // then re-applies RX settings that calibration may reset.
 inline void sx126xResetAGC(SX126x* radio, bool rx_boost_gain) {
   radio->sleep(true);
-  radio->standby(RADIOLIB_SX126X_STANDBY_RC, true);
+  radio->standby();
 
   uint8_t calData = RADIOLIB_SX126X_CALIBRATE_ALL;
-  radio->mod->SPIwriteStream(RADIOLIB_SX126X_CMD_CALIBRATE, &calData, 1, true, false);
-  radio->mod->hal->delay(5);
+  ((CustomSX1262*)radio)->getModPublic()->SPIwriteStream(RADIOLIB_SX126X_CMD_CALIBRATE, &calData, 1, true, false);
+  ((CustomSX1262*)radio)->getModPublic()->hal->delay(5);
   uint32_t start = millis();
-  while (radio->mod->hal->digitalRead(radio->mod->getGpio())) {
+  while (((CustomSX1262*)radio)->getModPublic()->hal->digitalRead(((CustomSX1262*)radio)->getModPublic()->getGpio())) {
     if (millis() - start > 50) break;
-    radio->mod->hal->yield();
+    ((CustomSX1262*)radio)->getModPublic()->hal->yield();
   }
 
   // Calibrate(0x7F) defaults image calibration to 902-928MHz band.
   // Re-calibrate for the actual operating frequency.
-  radio->calibrateImage(radio->freqMHz);
+  // radio->calibrateImage(0);
 
 #ifdef SX126X_DIO2_AS_RF_SWITCH
   radio->setDio2AsRfSwitch(SX126X_DIO2_AS_RF_SWITCH);

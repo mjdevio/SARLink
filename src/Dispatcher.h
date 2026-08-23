@@ -133,9 +133,9 @@ class Dispatcher {
   void updateTxBudget();
 
 protected:
-  PacketManager* _mgr;
   Radio* _radio;
   MillisecondClock* _ms;
+  PacketManager* _mgr;
   uint16_t _err_flags;
 
   Dispatcher(Radio& radio, MillisecondClock& ms, PacketManager& mgr)

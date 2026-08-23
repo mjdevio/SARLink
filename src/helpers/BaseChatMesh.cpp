@@ -104,7 +104,8 @@ ContactInfo* BaseChatMesh::allocateContactSlot(bool transient_only) {
 }
 
 void BaseChatMesh::populateContactFromAdvert(ContactInfo& ci, const mesh::Identity& id, const AdvertDataParser& parser, uint32_t timestamp) {
-  memset(&ci, 0, sizeof(ci));
+  // memset(&ci, 0, sizeof(ci));
+  ci = ContactInfo{};
   ci.id = id;
   ci.out_path_len = OUT_PATH_UNKNOWN;
   StrHelper::strncpy(ci.name, parser.getName(), sizeof(ci.name));
@@ -147,7 +148,8 @@ void BaseChatMesh::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, 
   }
 
   if (from && from->type == ADV_TYPE_NONE) {   // already in contacts, but from a temporary ANON_REQ ?
-    memset(from, 0, sizeof(*from));  // clear the anon/temp slot
+    // memset(from, 0, sizeof(*from));  // clear the anon/temp slot
+    *from = ContactInfo{};
     from = NULL;  // do normal 'add' flow
   }
 
@@ -976,6 +978,7 @@ void BaseChatMesh::loop() {
     if (_sar_cache.size() > 0) {
       CachedPacket cached = *_sar_cache.getItem(0);
       _sar_cache.removeItem(0);
+      yield();
 
       if (cached.retry_count < 5) {
         cached.retry_count++;

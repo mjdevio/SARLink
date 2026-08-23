@@ -18,8 +18,9 @@
 
 class AdvertDataBuilder {
   uint8_t _type;
-  bool _has_loc;
+
   const char* _name;
+  bool _has_loc;
   int32_t _lat, _lon;
   uint16_t _extra1 = 0;
   uint16_t _extra2 = 0;

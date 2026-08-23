@@ -12,6 +12,8 @@ struct PacketMillis {
 };
 
 class RadioLibWrapper : public mesh::Radio {
+public:
+  virtual ~RadioLibWrapper() {}
 protected:
   PhysicalLayer* _radio;
   mesh::MainBoard* _board;
@@ -25,7 +27,7 @@ protected:
   void idle();
   void startRecv();
   float packetScoreInt(float snr, int sf, int packet_len);
-  virtual bool isReceivingPacket() =0;
+  virtual bool isReceivingPacket() = 0;
   virtual void doResetAGC();
 
 public:
@@ -51,7 +53,7 @@ public:
   uint32_t getRngSeed();
   void setTxPower(int8_t dbm);
 
-  virtual float getCurrentRSSI() =0;
+  virtual float getCurrentRSSI() = 0;
   virtual uint8_t getSpreadingFactor() const { return LORA_SF; }
   static uint16_t preambleLengthForSF(uint8_t sf) { return sf <= 8 ? 32 : 16; }
   void updatePreamble(uint8_t sf) { _preamble_sf = sf; _radio->setPreambleLength(preambleLengthForSF(sf)); }

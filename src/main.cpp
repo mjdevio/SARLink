@@ -1,5 +1,5 @@
 #include <Arduino.h>
-#include <variants/heltec_v3/target.h>
+#include "target.h"
 #include <helpers/ArduinoHelpers.h>
 #include <helpers/SimpleMeshTables.h>
 #include <helpers/StaticPoolPacketManager.h>
