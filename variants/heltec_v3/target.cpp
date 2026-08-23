@@ -5,9 +5,9 @@ HeltecV3Board board;
 
 #if defined(P_LORA_SCLK)
   static SPIClass spi;
-  CustomSX1262 radio = new Module(P_LORA_NSS, P_LORA_DIO_1, P_LORA_RESET, P_LORA_BUSY, spi);
+  CustomSX1262 radio = new Module(8, 14, 12, 13, spi);
 #else
-  CustomSX1262 radio = new Module(P_LORA_NSS, P_LORA_DIO_1, P_LORA_RESET, P_LORA_BUSY);
+  CustomSX1262 radio = new Module(8, 14, 12, 13);
 #endif
 
 WRAPPER_CLASS radio_driver(radio, board);
@@ -33,6 +33,7 @@ bool radio_init() {
   rtc_clock.begin(Wire);
   
 #if defined(P_LORA_SCLK)
+  spi.begin(9, 11, 10);
   return ((CustomSX1262*) &radio)->std_init(&spi);
 #else
   return ((CustomSX1262*) &radio)->std_init();

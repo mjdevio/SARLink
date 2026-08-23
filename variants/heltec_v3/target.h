@@ -1,5 +1,7 @@
 #pragma once
 
+#define IS_HELTEC_V3 1
+
 #define RADIOLIB_STATIC_ONLY 1
 #include <RadioLib.h>
 #include <helpers/radiolib/RadioLibWrappers.h>

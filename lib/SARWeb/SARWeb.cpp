@@ -104,6 +104,8 @@ void SARWeb::handleSend(AsyncWebServerRequest *request, uint8_t *data, size_t le
             float lon = doc["lon"] | 0.0f;
             bool isSOS = doc["isSOS"] | false;
 
+            Serial.printf("SARWeb: Received POST message: '%s', lat: %f, lon: %f, SOS: %d\n", text, lat, lon, isSOS);
+
             sendCallback(text, lat, lon, isSOS);
             request->send(200, "application/json", "{\"status\":\"ok\"}");
         } else {
