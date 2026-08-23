@@ -20,7 +20,7 @@ class ESP32Board : public mesh::MainBoard {
 protected:
   uint8_t startup_reason;
   bool inhibit_sleep = false;
-  static inline portMUX_TYPE sleepMux = portMUX_INITIALIZER_UNLOCKED;
+  portMUX_TYPE sleepMux = portMUX_INITIALIZER_UNLOCKED;
 
 public:
   void begin() {

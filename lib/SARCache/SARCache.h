@@ -31,14 +31,14 @@ public:
     }
 
     CachedPacket* getItem(int index) {
-        if (index < 0 || index >= count) return nullptr;
+        if (index < 0 || index >= count || index >= MAX_CACHE_SIZE) return nullptr;
         return &cache[(head + index) % MAX_CACHE_SIZE];
     }
 
     bool removeItem(int index) {
-        if (index < 0 || index >= count) return false;
+        if (index < 0 || index >= count || index >= MAX_CACHE_SIZE) return false;
 
-        int actual_index = (head + index) % MAX_CACHE_SIZE;
+        // int actual_index = (head + index) % MAX_CACHE_SIZE;
 
         // Shift items back to fill the gap
         // We can do this efficiently, but for a small array of 20, a simple loop works.
