@@ -20,7 +20,7 @@ inline void sx126xResetAGC(SX126x* radio, bool rx_boost_gain) {
 
   // Calibrate(0x7F) defaults image calibration to 902-928MHz band.
   // Re-calibrate for the actual operating frequency.
-  // radio->calibrateImage(0);
+  radio->calibrateImageRejection(820.0f, 900.0f);
 
 #ifdef SX126X_DIO2_AS_RF_SWITCH
   radio->setDio2AsRfSwitch(SX126X_DIO2_AS_RF_SWITCH);
