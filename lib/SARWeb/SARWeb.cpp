@@ -45,6 +45,9 @@ void SARWeb::setupAP() {
 
 void SARWeb::setupRoutes() {
     server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
+        if(!request->authenticate("admin", "1234")) {
+            return request->requestAuthentication();
+        }
         request->send(200, "text/html", index_html);
     });
 
@@ -53,6 +56,9 @@ void SARWeb::setupRoutes() {
     });
 
     server.on("/api/messages", HTTP_GET, [this](AsyncWebServerRequest *request) {
+        if(!request->authenticate("admin", "1234")) {
+            return request->requestAuthentication();
+        }
         JsonDocument doc;
         JsonArray array = doc.to<JsonArray>();
 
@@ -73,10 +79,16 @@ void SARWeb::setupRoutes() {
         "/api/send",
         HTTP_POST,
         [](AsyncWebServerRequest *request) {
+            if(!request->authenticate("admin", "1234")) {
+                return request->requestAuthentication();
+            }
             // We need to handle this in the body handler
         },
         NULL,
         [this](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total) {
+            if(!request->authenticate("admin", "1234")) {
+                return;
+            }
             this->handleSend(request, data, len, index, total);
         }
     );
@@ -106,6 +118,7 @@ void SARWeb::handleSend(AsyncWebServerRequest *request, uint8_t *data, size_t le
 
             Serial.printf("SARWeb: Received POST message: '%s', lat: %f, lon: %f, SOS: %d\n", text, lat, lon, isSOS);
 
+            addMessage("Me", text);
             sendCallback(text, lat, lon, isSOS);
             request->send(200, "application/json", "{\"status\":\"ok\"}");
         } else {

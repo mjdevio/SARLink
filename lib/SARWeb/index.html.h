@@ -40,11 +40,21 @@ const char index_html[] PROGMEM = R"rawliteral(
             padding: 10px;
             border-radius: 8px;
             word-wrap: break-word;
+            max-width: 80%;
+        }
+        .message.sent {
+            background-color: #2e7d32;
+            align-self: flex-end;
+        }
+        .message.received {
+            background-color: #424242;
+            align-self: flex-start;
         }
         .message .sender {
             font-weight: bold;
             color: #ffb74d;
             margin-bottom: 5px;
+            font-size: 0.8em;
         }
         #input-container {
             padding: 15px;
@@ -177,6 +187,12 @@ const char index_html[] PROGMEM = R"rawliteral(
                 messages.forEach(msg => {
                     const div = document.createElement('div');
                     div.className = 'message';
+
+                    if (msg.sender === "Me") {
+                        div.classList.add('sent');
+                    } else {
+                        div.classList.add('received');
+                    }
 
                     const sender = document.createElement('div');
                     sender.className = 'sender';
