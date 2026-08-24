@@ -28,10 +28,14 @@ bool radio_init() {
   rtc_clock.begin(Wire);
   
 #if defined(P_LORA_SCLK)
-  spi.begin(9, 11, 10);
-  return ((CustomSX1262*) &radio)->std_init(&spi);
+  spi.begin(P_LORA_SCLK, P_LORA_MISO, P_LORA_MOSI, P_LORA_NSS);
+  int state = ((CustomSX1262*) &radio)->std_init(&spi);
+  Serial.printf("Radio Init Status: %d\n", state);
+  return state == RADIOLIB_ERR_NONE;
 #else
-  return ((CustomSX1262*) &radio)->std_init();
+  int state = ((CustomSX1262*) &radio)->std_init();
+  Serial.printf("Radio Init Status: %d\n", state);
+  return state == RADIOLIB_ERR_NONE;
 #endif
 }
 

@@ -6,7 +6,7 @@
 #define ARDUINO_heltec_wifi_32_lora_V3 1
 #endif
 #define HELTEC_NO_RADIO_INSTANCE 1
-#define HELTEC_NO_DISPLAY_INSTANCE 1
+// #define HELTEC_NO_DISPLAY_INSTANCE 1
 #ifdef BLACK
 #undef BLACK
 #endif
@@ -102,7 +102,9 @@ void loop() {
                  tables.getNumDirectDups() + tables.getNumFloodDups(),
                  unread_messages);
 #ifdef IS_HELTEC_V3
-        both.println(buf);
+        display.clear();
+        display.drawString(0, 0, String(buf));
+        display.display();
 #else
         Serial.println(buf);
 #endif
