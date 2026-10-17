@@ -76,9 +76,6 @@ void setup() {
     heltec_setup();
 #endif
     board.begin();
-#ifdef DISPLAY_CLASS
-    display.begin();
-#endif
     radio_init();
 
     fast_rng.begin(radio_driver.getRngSeed());
@@ -98,20 +95,16 @@ void loop() {
     if (now - last_display_update >= 2000) {
         last_display_update = now;
 
-#ifdef DISPLAY_CLASS
-        display.startFrame();
-        display.clear();
-        display.setCursor(0, 0);
-
         char buf[128];
-        snprintf(buf, sizeof(buf), "Node ID: %d\nBatt: %dmV\nNodes: %d\nUnread: %d",
+        snprintf(buf, sizeof(buf), "Node ID: %d\nBatt: %dmV\nNodes: %d\nUnread: %d\n",
                  NODE_ID,
                  board.getBattMilliVolts(),
                  tables.getNumDirectDups() + tables.getNumFloodDups(),
                  unread_messages);
-
-        display.print(buf);
-        display.endFrame();
+#ifdef IS_HELTEC_V3
+        both.println(buf);
+#else
+        Serial.println(buf);
 #endif
     }
 }

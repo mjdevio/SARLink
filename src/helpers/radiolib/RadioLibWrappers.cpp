@@ -1,6 +1,7 @@
 
 #define RADIOLIB_STATIC_ONLY 1
 #include "RadioLibWrappers.h"
+#include "CustomSX1262.h"
 
 #define STATE_IDLE       0
 #define STATE_RX         1
@@ -25,7 +26,7 @@ void setFlag(void) {
 }
 
 void RadioLibWrapper::begin() {
-  _radio->setPacketReceivedAction(setFlag);  // this is also SentComplete interrupt
+  ((CustomSX1262*)_radio)->setDio1Action(setFlag);  // this is also SentComplete interrupt
   _preamble_sf = getSpreadingFactor();
   _radio->setPreambleLength(preambleLengthForSF(_preamble_sf)); // longer preamble for lower SF improves reliability
   state = STATE_IDLE;
